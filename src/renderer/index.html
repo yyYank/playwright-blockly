@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playwright GUI Tool</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Playwright GUI Tool</h1>
+      <p>ノンプログラマー向けのブラウザ自動化ツール</p>
+    </header>
+
+    <main>
+      <div class="mode-selector">
+        <button id="dsl-mode" class="mode-btn active">DSLモード</button>
+        <button id="gui-mode" class="mode-btn">GUIモード</button>
+      </div>
+
+      <div id="dsl-editor" class="editor-panel">
+        <h2>DSL エディタ</h2>
+        <textarea id="dsl-input" placeholder="## 操作を記述してください&#10;&#10;- &quot;https://example.com&quot; へアクセスする&#10;- id &quot;search&quot; でテキストボックスをクリック&#10;- &quot;Hello&quot; と入力"></textarea>
+      </div>
+
+      <div id="gui-editor" class="editor-panel" style="display: none;">
+        <h2>GUI エディタ</h2>
+        <div class="blockly-workspace">
+          <p>ブロック式エディタ（準備中）</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="run-btn" class="action-btn primary">実行</button>
+        <button id="save-btn" class="action-btn">保存</button>
+        <button id="load-btn" class="action-btn">読み込み</button>
+      </div>
+
+      <div id="output" class="output-panel">
+        <h3>実行結果</h3>
+        <pre id="output-text">ここに実行結果が表示されます</pre>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
