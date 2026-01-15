@@ -1,4 +1,32 @@
-import { Action, Workflow, ActionSchema } from './types';
+import { Action, Workflow } from './types';
+import {
+  createNavigateAction,
+  createClickAction,
+  createInputAction,
+  createWaitAction,
+  createCloseBrowserAction,
+  SelectorType,
+} from './action-schema-factory';
+
+const ACTION_PATTERNS = {
+  navigate: /"([^"]+)"\s*へアクセスする/,
+  click: /(id|class|css|xpath)\s+"([^"]+)"\s*で(?:.*?クリック|.*?ボタンを押す|.*?選択)/,
+  input: /"([^"]+)"\s*と入力/,
+  wait: /(\d+)\s*(秒|ミリ秒)\s*待つ/,
+  closeBrowser: /ブラウザを閉じる/,
+} as const;
+
+type ActionType = keyof typeof ACTION_PATTERNS;
+
+function matchAction(text: string): { type: ActionType; match: RegExpMatchArray } | null {
+  for (const [type, pattern] of Object.entries(ACTION_PATTERNS)) {
+    const match = text.match(pattern);
+    if (match) {
+      return { type: type as ActionType, match };
+    }
+  }
+  return null;
+}
 
 /**
  * DSL（Markdown形式）をパースしてWorkflowオブジェクトに変換する
@@ -43,57 +71,35 @@ export class DSLParser {
    * 個別のアクション文字列をパースする
    */
   private parseAction(text: string): Action | null {
-    // パターン1: "URL" へアクセスする
-    const navigatePattern = /"([^"]+)"\s*へアクセスする/;
-    const navigateMatch = text.match(navigatePattern);
-    if (navigateMatch) {
-      try {
-        return ActionSchema.parse({
-          type: 'navigate',
-          url: navigateMatch[1],
-        });
-      } catch {
-        return null;
+    const result = matchAction(text);
+    if (!result) {
+      console.warn(`Could not parse action: ${text}`);
+      return null;
+    }
+
+    const { type, match } = result;
+
+    switch (type) {
+      case 'navigate':
+        return createNavigateAction(match[1]);
+
+      case 'click': {
+        const selectorType = match[1] as SelectorType;
+        return createClickAction(match[2], selectorType);
       }
-    }
 
-    // パターン2: id/class/css/xpath "selector" でクリック、またはテキストボックスをクリック
-    const clickPattern = /(id|class|css|xpath)\s+"([^"]+)"\s*で(?:.*?クリック|.*?ボタンを押す|.*?選択)/;
-    const clickMatch = text.match(clickPattern);
-    if (clickMatch) {
-      const selectorType = clickMatch[1] as 'id' | 'class' | 'css' | 'xpath';
-      return ActionSchema.parse({
-        type: 'click',
-        selector: clickMatch[2],
-        selectorType,
-      });
-    }
+      case 'input':
+        return createInputAction(match[1]);
 
-    // パターン3: "text" と入力する
-    const inputPattern = /"([^"]+)"\s*と入力/;
-    const inputMatch = text.match(inputPattern);
-    if (inputMatch) {
-      return ActionSchema.parse({
-        type: 'input',
-        text: inputMatch[1],
-      });
-    }
+      case 'wait': {
+        const value = parseInt(match[1], 10);
+        const milliseconds = match[2] === '秒' ? value * 1000 : value;
+        return createWaitAction(milliseconds);
+      }
 
-    // パターン4: N秒待つ、Nミリ秒待つ
-    const waitPattern = /(\d+)\s*(秒|ミリ秒)\s*待つ/;
-    const waitMatch = text.match(waitPattern);
-    if (waitMatch) {
-      const value = parseInt(waitMatch[1], 10);
-      const milliseconds = waitMatch[2] === '秒' ? value * 1000 : value;
-      return ActionSchema.parse({
-        type: 'wait',
-        milliseconds,
-      });
+      case 'closeBrowser':
+        return createCloseBrowserAction();
     }
-
-    // マッチしない場合はnullを返す
-    console.warn(`Could not parse action: ${text}`);
-    return null;
   }
 
   /**
@@ -118,6 +124,9 @@ export class DSLParser {
             ? `${action.milliseconds / 1000}秒`
             : `${action.milliseconds}ミリ秒`;
           result += `- ${seconds}待つ\n`;
+          break;
+        case 'closeBrowser':
+          result += `- ブラウザを閉じる\n`;
           break;
       }
     }

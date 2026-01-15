@@ -12,8 +12,14 @@ export class PlaywrightExecutor {
    * ブラウザを起動する
    */
   async initialize(): Promise<void> {
+    // Check if browser is still connected, reset if not
+    if (this.browser && !this.browser.isConnected()) {
+      this.browser = null;
+      this.page = null;
+    }
+
     if (!this.browser) {
-      this.browser = await chromium.launch({ headless: false });
+      this.browser = await chromium.launch({ headless: false, channel: 'chrome' });
       const context = await this.browser.newContext();
       this.page = await context.newPage();
     }
@@ -34,8 +40,17 @@ export class PlaywrightExecutor {
    * ワークフロー全体を実行する
    */
   async executeWorkflow(workflow: Workflow): Promise<ExecutionResult> {
+    // Always create a fresh browser for each workflow
     try {
-      await this.initialize();
+      await this.close(); // Close any existing browser first
+    } catch {
+      // Ignore close errors
+    }
+
+    try {
+      this.browser = await chromium.launch({ headless: false, channel: 'chrome' });
+      const context = await this.browser.newContext();
+      this.page = await context.newPage();
 
       console.log(`Executing workflow: ${workflow.name}`);
       console.log(`Total actions: ${workflow.actions.length}`);
@@ -58,6 +73,10 @@ export class PlaywrightExecutor {
         message: 'ワークフローの実行に失敗しました',
         error: errorMessage,
       };
+    } finally {
+      // Reset state
+      this.browser = null;
+      this.page = null;
     }
   }
 
@@ -86,6 +105,10 @@ export class PlaywrightExecutor {
 
       case 'wait':
         await this.page.waitForTimeout(action.milliseconds);
+        break;
+
+      case 'closeBrowser':
+        await this.close();
         break;
 
       default:
