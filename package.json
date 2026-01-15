@@ -4,10 +4,10 @@
   "description": "Playwright GUI Tool for non-programmers",
   "main": "dist/main/index.js",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && cp -r src/renderer dist/",
     "start": "npm run build && electron .",
-    "dev": "tsc && electron .",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "tsc && cp -r src/renderer dist/ && electron .",
+    "test": "vitest run"
   },
   "keywords": [
     "playwright",
@@ -21,7 +21,8 @@
   "devDependencies": {
     "@types/node": "^20.10.0",
     "electron": "^28.0.0",
-    "typescript": "^5.3.0"
+    "typescript": "^5.3.0",
+    "vitest": "^4.0.17"
   },
   "dependencies": {
     "playwright": "^1.40.0",
