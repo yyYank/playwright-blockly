@@ -2,10 +2,12 @@ import { app, BrowserWindow, ipcMain } from 'electron';
 import * as path from 'path';
 import { PlaywrightExecutor } from './playwright-executor';
 import { DSLParser } from '../common/dsl-parser';
+import { DSLCompletion } from '../common/completion';
 
 let mainWindow: BrowserWindow | null = null;
 const executor = new PlaywrightExecutor();
 const parser = new DSLParser();
+const completion = new DSLCompletion();
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -70,6 +72,11 @@ function setupIPC(): void {
         error: error instanceof Error ? error.message : String(error),
       };
     }
+  });
+
+  // 補完候補を取得
+  ipcMain.handle('get-completions', (_event, inputText: string) => {
+    return completion.getCompletions(inputText);
   });
 }
 
