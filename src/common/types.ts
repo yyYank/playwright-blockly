@@ -21,6 +21,9 @@ export const ActionSchema = z.discriminatedUnion('type', [
     type: z.literal('wait'),
     milliseconds: z.number().positive(),
   }),
+  z.object({
+    type: z.literal('closeBrowser'),
+  }),
 ]);
 
 export type Action = z.infer<typeof ActionSchema>;
