@@ -21,7 +21,12 @@
 
       <div id="dsl-editor" class="editor-panel">
         <h2>DSL エディタ</h2>
-        <textarea id="dsl-input" placeholder="## 操作を記述してください&#10;&#10;- &quot;https://example.com&quot; へアクセスする&#10;- id &quot;search&quot; でテキストボックスをクリック&#10;- &quot;Hello&quot; と入力"></textarea>
+        <div class="textarea-wrapper">
+          <textarea id="dsl-input" placeholder="## 操作を記述してください&#10;&#10;- &quot;https://example.com&quot; へアクセスする&#10;- id &quot;search&quot; でテキストボックスをクリック&#10;- &quot;Hello&quot; と入力"></textarea>
+          <div id="completion-dropdown" class="completion-dropdown" style="display: none;">
+            <ul id="completion-list"></ul>
+          </div>
+        </div>
       </div>
 
       <div id="gui-editor" class="editor-panel" style="display: none;">
